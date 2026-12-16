@@ -84,9 +84,9 @@
     "cacheRead": 202454051
   },
   "2026-12-17": {
-    "input": 316,
-    "output": 147154,
-    "cacheWrite": 479916,
-    "cacheRead": 24550184
+    "input": 342,
+    "output": 153908,
+    "cacheWrite": 486585,
+    "cacheRead": 27010000
   }
 }
