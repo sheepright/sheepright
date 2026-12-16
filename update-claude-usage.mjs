@@ -1,4 +1,4 @@
-// Claude Code 토큰 사용량 카드(assets/claude-usage.svg)를 갱신하고 푸시한다.
+// Claude Code 토큰 사용량 카드(assets/claude-usage.svg)를 갱신하고 푸시한다. 작업 스케줄러가 매일 자정에 실행.
 // 사용량 기록은 이 컴퓨터에만 있어서 GitHub Actions가 아니라 로컬에서 실행해야 함.
 //   node update-claude-usage.mjs            갱신 + 커밋 + 푸시
 //   node update-claude-usage.mjs --no-push  갱신만
@@ -9,7 +9,6 @@ import assert from "node:assert/strict";
 
 const DATA = new URL("./data/claude-usage.json", import.meta.url);
 const CARD = new URL("./assets/claude-usage.svg", import.meta.url);
-const CODEX = new URL("./assets/codex.svg", import.meta.url);
 const KEYS = ["input", "output", "cacheWrite", "cacheRead"];
 const sum = (d) => KEYS.reduce((s, k) => s + (d[k] ?? 0), 0);
 
@@ -25,12 +24,6 @@ const fmt = (n) =>
 
 const utc = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
-
-// Codex 사용 기록은 다른 노트북에 있어 가져오지 않고 추정치로 표시함 (카드에 "추정"으로 표기).
-// 가정: ChatGPT Plus의 주간 한도를 거의 다 쓰는 한 주의 토큰량(캐시 포함). OpenAI는 한도를 토큰으로 공개하지 않음.
-// 본인이 들은 누적 4~9억 토큰 중 약 5억에 맞춘 값 (2026-12-17 기준 잔디 6주 → 누적 약 500M)
-// 실제 기록을 가져오면 이 추정 대신 Claude처럼 실제 값으로 바꿀 것
-const CODEX_WEEKLY_TOKENS = 93e6;
 
 // 잔디 칸 수: Claude 기록이 있는 기간에 맞춤 (최소 6주, 카드 폭에 들어가는 최대 9주). 날짜는 카드에 글자로 표시하지 않음
 function range(today, first) {
@@ -54,7 +47,7 @@ function grid({ weeks, dates }, value) {
     .join("");
 }
 
-// 두 카드가 같은 틀을 씀: 제목 + 요금제 배지, 왼쪽 수치 두 개, 오른쪽 잔디
+// 카드 틀: 제목 + 요금제 배지, 왼쪽 수치 두 개, 오른쪽 잔디 (assets/codex.svg도 같은 틀로 만들어 고정해 둠)
 function frame({ title, plan, label, stats, cells, palette, dark }) {
   const pw = plan.length * 7 + 22; // 배지 폭 (12px 영문 기준 대략치)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="200" viewBox="0 0 420 200" role="img" aria-label="${label}">
@@ -96,38 +89,6 @@ export function card(days, today) {
   });
 }
 
-// 날짜로 고정된 0~1 값: 실행할 때마다 잔디 모양이 바뀌지 않게 함
-function seeded(day) {
-  let h = 2166136261;
-  for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  h ^= h >>> 13;
-  h = Math.imul(h, 0x5bd1e995);
-  return ((h ^ (h >>> 15)) >>> 0) / 2 ** 32;
-}
-
-// 하루 추정치: 거의 매일 사용(약 8일 중 1일은 쉼), 날마다 양이 다르고 한 주 합이 주간 가정치와 비슷해지도록
-export function codexDay(day) {
-  const r = seeded(day);
-  return r < 0.12 ? 0 : Math.round((CODEX_WEEKLY_TOKENS / 6.5) * (0.45 + r));
-}
-
-export function codexCard(today, first) {
-  const span = range(today, first);
-  const values = span.dates.map(codexDay);
-  const total = values.reduce((s, v) => s + v, 0);
-  const best = Math.max(...values);
-  return frame({
-    title: "Codex",
-    plan: "Plus",
-    label: `Codex 토큰 사용량 추정: 누적 약 ${fmt(total)}, 하루 최다 약 ${fmt(best)}`,
-    stats: [["누적 토큰 (추정)", `~${fmt(total)}`], ["하루 최다 (추정)", `~${fmt(best)}`]],
-    cells: grid(span, codexDay),
-    palette:
-      ".l0{fill:#ebedf0}.l1{fill:#b6d4fe}.l2{fill:#6ea8fe}.l3{fill:#2f81f7}.l4{fill:#1f5fbf}.dot{fill:#2f81f7}.pill{stroke:#2f81f7}.plan{fill:#1f5fbf}",
-    dark: ".l0{fill:#21262d}.l1{fill:#0c2d6b}.l2{fill:#1158c7}.l3{fill:#388bfd}.l4{fill:#79c0ff}.plan{fill:#79c0ff}",
-  });
-}
-
 if (process.argv.includes("--test")) {
   const a = { input: 1, output: 2, cacheWrite: 3, cacheRead: 4 };
   const b = { input: 0, output: 0, cacheWrite: 0, cacheRead: 5 };
@@ -143,15 +104,6 @@ if (process.argv.includes("--test")) {
   assert.match(svg, />20<\/text>/); // 하루 최다
   assert.equal((svg.match(/<rect class="l/g) ?? []).length, 7 * 5 + 5); // 최소 6주, 12-17(목)이 속한 주는 일~목 5칸
   assert.doesNotMatch(svg, /\d{4}-\d{2}-\d{2}/); // 날짜는 카드에 표시하지 않음
-  const codex = codexCard("2026-12-17", "2026-12-16");
-  assert.equal((codex.match(/<rect class="l/g) ?? []).length, 7 * 5 + 5); // Claude 카드와 같은 칸 수
-  assert.equal(codex, codexCard("2026-12-17", "2026-12-16")); // 실행할 때마다 같은 모양
-  assert.match(codex, /추정/); // 추정치임을 카드에 표시
-  assert.match(codex, /class="l4"/); // 진하기가 다양함
-  // 한 주(7일) 합이 주간 가정치와 크게 다르지 않음 (±40%)
-  const week = ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"];
-  const weekSum = week.reduce((s, d) => s + codexDay(d), 0);
-  assert.ok(weekSum > CODEX_WEEKLY_TOKENS * 0.6 && weekSum < CODEX_WEEKLY_TOKENS * 1.4, `week sum ${weekSum}`);
   console.log("ok");
   process.exit(0);
 }
@@ -168,12 +120,11 @@ const days = merge(existsSync(DATA) ? JSON.parse(readFileSync(DATA, "utf8")) : {
 writeFileSync(DATA, JSON.stringify(days, null, 2) + "\n");
 const today = new Date().toLocaleDateString("sv-SE"); // 로컬 날짜 YYYY-MM-DD
 writeFileSync(CARD, card(days, today));
-writeFileSync(CODEX, codexCard(today, Object.keys(days).sort()[0] ?? today)); // 잔디 칸 수를 Claude 카드와 맞춤
 console.log(`updated: total ${fmt(Object.values(days).reduce((s, d) => s + sum(d), 0))}`);
 
 if (!process.argv.includes("--no-push")) {
   const cwd = new URL(".", import.meta.url);
-  execSync("git add data/claude-usage.json assets/claude-usage.svg assets/codex.svg", { cwd });
+  execSync("git add data/claude-usage.json assets/claude-usage.svg", { cwd });
   if (execSync("git status --porcelain", { cwd, encoding: "utf8" }).trim()) {
     execSync('git commit -m "chore: Claude Code 사용량 갱신"', { cwd, stdio: "inherit" });
     execSync("git push", { cwd, stdio: "inherit" });
