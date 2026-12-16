@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="200" viewBox="0 0 420 200" role="img" aria-label="Codex 토큰 사용량 추정: 누적 약 498.9M, 하루 최다 약 20.5M">
+<style>
+  .bg{fill:#ffffff;stroke:#d1d9e0}.title{font:600 16px -apple-system,'Segoe UI','Noto Sans KR',sans-serif;fill:#1f2328}
+  .label{font:12px -apple-system,'Segoe UI','Noto Sans KR',sans-serif;fill:#59636e}
+  .big{font:700 30px ui-monospace,SFMono-Regular,Consolas,monospace;fill:#1f2328}
+  .ko{font:700 26px -apple-system,'Segoe UI','Noto Sans KR',sans-serif;fill:#1f2328}
+  .pill{fill:none}.plan{font:700 12px -apple-system,'Segoe UI',sans-serif}
+  .l0{fill:#ebedf0}.l1{fill:#b6d4fe}.l2{fill:#6ea8fe}.l3{fill:#2f81f7}.l4{fill:#1f5fbf}.dot{fill:#2f81f7}.pill{stroke:#2f81f7}.plan{fill:#1f5fbf}
+  @media (prefers-color-scheme: dark){.bg{fill:#0d1117;stroke:#3d444d}.title,.big,.ko{fill:#e6edf3}.label{fill:#9198a1}
+  .l0{fill:#21262d}.l1{fill:#0c2d6b}.l2{fill:#1158c7}.l3{fill:#388bfd}.l4{fill:#79c0ff}.plan{fill:#79c0ff}}
+</style>
+<rect class="bg" x="0.5" y="0.5" width="419" height="199" rx="8"/>
+<circle class="dot" cx="30" cy="31" r="5"/>
+<text x="44" y="36" class="title">Codex</text>
+<rect class="pill" x="346" y="19.5" width="50" height="22" rx="11"/>
+<text x="371" y="35" text-anchor="middle" class="plan">Plus</text>
+<text x="24" y="78" class="label">누적 토큰 (추정)</text><text x="24" y="112" class="big">~498.9M</text>
+<text x="24" y="144" class="label">하루 최다 (추정)</text><text x="24" y="178" class="big">~20.5M</text>
+<rect class="l3" x="292" y="58" width="14" height="14" rx="3"/><rect class="l3" x="292" y="76" width="14" height="14" rx="3"/><rect class="l3" x="292" y="94" width="14" height="14" rx="3"/><rect class="l3" x="292" y="112" width="14" height="14" rx="3"/><rect class="l3" x="292" y="130" width="14" height="14" rx="3"/><rect class="l0" x="292" y="148" width="14" height="14" rx="3"/><rect class="l2" x="292" y="166" width="14" height="14" rx="3"/><rect class="l3" x="310" y="58" width="14" height="14" rx="3"/><rect class="l3" x="310" y="76" width="14" height="14" rx="3"/><rect class="l2" x="310" y="94" width="14" height="14" rx="3"/><rect class="l4" x="310" y="112" width="14" height="14" rx="3"/><rect class="l4" x="310" y="130" width="14" height="14" rx="3"/><rect class="l2" x="310" y="148" width="14" height="14" rx="3"/><rect class="l3" x="310" y="166" width="14" height="14" rx="3"/><rect class="l3" x="328" y="58" width="14" height="14" rx="3"/><rect class="l0" x="328" y="76" width="14" height="14" rx="3"/><rect class="l4" x="328" y="94" width="14" height="14" rx="3"/><rect class="l4" x="328" y="112" width="14" height="14" rx="3"/><rect class="l0" x="328" y="130" width="14" height="14" rx="3"/><rect class="l3" x="328" y="148" width="14" height="14" rx="3"/><rect class="l2" x="328" y="166" width="14" height="14" rx="3"/><rect class="l3" x="346" y="58" width="14" height="14" rx="3"/><rect class="l4" x="346" y="76" width="14" height="14" rx="3"/><rect class="l2" x="346" y="94" width="14" height="14" rx="3"/><rect class="l3" x="346" y="112" width="14" height="14" rx="3"/><rect class="l3" x="346" y="130" width="14" height="14" rx="3"/><rect class="l4" x="346" y="148" width="14" height="14" rx="3"/><rect class="l3" x="346" y="166" width="14" height="14" rx="3"/><rect class="l4" x="364" y="58" width="14" height="14" rx="3"/><rect class="l4" x="364" y="76" width="14" height="14" rx="3"/><rect class="l2" x="364" y="94" width="14" height="14" rx="3"/><rect class="l0" x="364" y="112" width="14" height="14" rx="3"/><rect class="l4" x="364" y="130" width="14" height="14" rx="3"/><rect class="l3" x="364" y="148" width="14" height="14" rx="3"/><rect class="l2" x="364" y="166" width="14" height="14" rx="3"/><rect class="l4" x="382" y="58" width="14" height="14" rx="3"/><rect class="l2" x="382" y="76" width="14" height="14" rx="3"/><rect class="l4" x="382" y="94" width="14" height="14" rx="3"/><rect class="l3" x="382" y="112" width="14" height="14" rx="3"/><rect class="l4" x="382" y="130" width="14" height="14" rx="3"/>
+</svg>
