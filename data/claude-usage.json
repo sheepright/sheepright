@@ -114,46 +114,46 @@
     "cacheRead": 329172140
   },
   "2026-12-22": {
-    "input": 3397711,
-    "output": 2348318,
+    "input": 2892,
+    "output": 2177797,
     "cacheWrite": 13435607,
-    "cacheRead": 244944933
+    "cacheRead": 227594562
   },
   "2026-12-23": {
-    "input": 315729,
-    "output": 155287,
+    "input": 174,
+    "output": 125290,
     "cacheWrite": 736242,
-    "cacheRead": 12787361
+    "cacheRead": 10680549
   },
   "2026-12-24": {
-    "input": 5284009,
-    "output": 3117094,
+    "input": 3143,
+    "output": 2935973,
     "cacheWrite": 15307310,
-    "cacheRead": 355875016
+    "cacheRead": 299976869
   },
   "2026-12-25": {
-    "input": 6146391,
-    "output": 2193026,
+    "input": 2387,
+    "output": 2062421,
     "cacheWrite": 11719949,
-    "cacheRead": 303764639
+    "cacheRead": 244691297
   },
   "2026-12-26": {
-    "input": 4280809,
-    "output": 2850953,
+    "input": 2956,
+    "output": 2739079,
     "cacheWrite": 14259425,
-    "cacheRead": 337396397
+    "cacheRead": 282613559
   },
   "2026-12-27": {
-    "input": 4672909,
-    "output": 1779027,
+    "input": 2285,
+    "output": 1676720,
     "cacheWrite": 10401848,
-    "cacheRead": 263179644
+    "cacheRead": 213147734
   },
   "2026-12-28": {
-    "input": 2365457,
-    "output": 2218566,
+    "input": 2274,
+    "output": 2159565,
     "cacheWrite": 8536479,
-    "cacheRead": 277895089
+    "cacheRead": 236542905
   },
   "2026-12-29": {
     "input": 653,
@@ -166,5 +166,11 @@
     "output": 7748,
     "cacheWrite": 142069,
     "cacheRead": 1494552
+  },
+  "2026-12-31": {
+    "input": 56,
+    "output": 74801,
+    "cacheWrite": 253674,
+    "cacheRead": 3582284
   }
 }

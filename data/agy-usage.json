@@ -1,0 +1,44 @@
+{
+  "2026-12-22": {
+    "input": 3394819,
+    "output": 1054994,
+    "cacheWrite": 0,
+    "cacheRead": 17350371
+  },
+  "2026-12-23": {
+    "input": 315555,
+    "output": 110466,
+    "cacheWrite": 0,
+    "cacheRead": 2106812
+  },
+  "2026-12-24": {
+    "input": 5280866,
+    "output": 857697,
+    "cacheWrite": 0,
+    "cacheRead": 55898147
+  },
+  "2026-12-25": {
+    "input": 6144004,
+    "output": 577237,
+    "cacheWrite": 0,
+    "cacheRead": 59073342
+  },
+  "2026-12-26": {
+    "input": 4277853,
+    "output": 566392,
+    "cacheWrite": 0,
+    "cacheRead": 54782838
+  },
+  "2026-12-27": {
+    "input": 4670624,
+    "output": 570419,
+    "cacheWrite": 0,
+    "cacheRead": 50031910
+  },
+  "2026-12-28": {
+    "input": 2363183,
+    "output": 418385,
+    "cacheWrite": 0,
+    "cacheRead": 41352184
+  }
+}

@@ -31,4 +31,4 @@ const sheepRight = {
 
 ### 🤖 AI Tools
 
-<img src="./assets/codex.svg" alt="Codex 사용" width="49%"> <img src="./assets/claude-usage.svg" alt="Claude Code 토큰 사용량" width="49%">
+<img src="./assets/claude-usage.svg" alt="Claude Code 토큰 사용량" width="49%"> <img src="./assets/agy-usage.svg" alt="Antigravity 토큰 사용량" width="49%">
