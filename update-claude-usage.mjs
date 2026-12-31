@@ -22,8 +22,10 @@ const AGENTS = [
     file: "agy",
     command: "antigravity",
     title: "Antigravity",
-    palette: ".l0{fill:#ebedf0}.l1{fill:#b6d4fe}.l2{fill:#6ea8fe}.l3{fill:#2f81f7}.l4{fill:#1f5fbf}.dot{fill:#2f81f7}",
-    dark: ".l0{fill:#21262d}.l1{fill:#0c2d6b}.l2{fill:#1158c7}.l3{fill:#388bfd}.l4{fill:#79c0ff}",
+    plan: "Pro",
+    palette:
+      ".l0{fill:#ebedf0}.l1{fill:#b6d4fe}.l2{fill:#6ea8fe}.l3{fill:#2f81f7}.l4{fill:#1f5fbf}.dot{fill:#2f81f7}.pill{stroke:#2f81f7}.plan{fill:#1f5fbf}",
+    dark: ".l0{fill:#21262d}.l1{fill:#0c2d6b}.l2{fill:#1158c7}.l3{fill:#388bfd}.l4{fill:#79c0ff}.plan{fill:#79c0ff}",
   },
 ];
 const KEYS = ["input", "output", "cacheWrite", "cacheRead"];
@@ -64,14 +66,9 @@ function grid({ weeks, dates }, value) {
     .join("");
 }
 
-// 카드 틀: 제목 + 요금제 배지(있을 때만), 왼쪽 수치 두 개, 오른쪽 잔디
+// 카드 틀: 제목 + 요금제 배지, 왼쪽 수치 두 개, 오른쪽 잔디
 function frame({ title, plan, label, stats, cells, palette, dark }) {
-  const pw = plan ? plan.length * 7 + 22 : 0; // 배지 폭 (12px 영문 기준 대략치)
-  const badge = plan
-    ? `<rect class="pill" x="${396 - pw}" y="19.5" width="${pw}" height="22" rx="11"/>
-<text x="${396 - pw / 2}" y="35" text-anchor="middle" class="plan">${plan}</text>
-`
-    : "";
+  const pw = plan.length * 7 + 22; // 배지 폭 (12px 영문 기준 대략치)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="200" viewBox="0 0 420 200" role="img" aria-label="${label}">
 <style>
   .bg{fill:#ffffff;stroke:#d1d9e0}.title{font:600 16px -apple-system,'Segoe UI','Noto Sans KR',sans-serif;fill:#1f2328}
@@ -86,7 +83,9 @@ function frame({ title, plan, label, stats, cells, palette, dark }) {
 <rect class="bg" x="0.5" y="0.5" width="419" height="199" rx="8"/>
 <circle class="dot" cx="30" cy="31" r="5"/>
 <text x="44" y="36" class="title">${title}</text>
-${badge}${stats.map(([l, v], i) => `<text x="24" y="${78 + i * 66}" class="label">${l}</text><text x="24" y="${112 + i * 66}" class="${/[^\x00-\x7f]/.test(v) ? "ko" : "big"}">${v}</text>`).join("\n")}
+<rect class="pill" x="${396 - pw}" y="19.5" width="${pw}" height="22" rx="11"/>
+<text x="${396 - pw / 2}" y="35" text-anchor="middle" class="plan">${plan}</text>
+${stats.map(([l, v], i) => `<text x="24" y="${78 + i * 66}" class="label">${l}</text><text x="24" y="${112 + i * 66}" class="${/[^\x00-\x7f]/.test(v) ? "ko" : "big"}">${v}</text>`).join("\n")}
 ${cells}
 </svg>
 `;
@@ -123,8 +122,6 @@ if (process.argv.includes("--test")) {
   assert.match(svg, />20<\/text>/); // 하루 최다
   assert.equal((svg.match(/<rect class="l/g) ?? []).length, 7 * 5 + 5); // 최소 6주, 12-17(목)이 속한 주는 일~목 5칸
   assert.doesNotMatch(svg, /\d{4}-\d{2}-\d{2}/); // 날짜는 카드에 표시하지 않음
-  assert.match(svg, /class="pill"/);
-  assert.doesNotMatch(card({}, "2026-12-17", AGENTS[1]), /class="pill"|undefined/); // 요금제가 없으면 배지도 없음
   console.log("ok");
   process.exit(0);
 }
