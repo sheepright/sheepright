@@ -46,7 +46,7 @@ const iso = (t) => new Date(t).toISOString().slice(0, 10);
 
 // 잔디 칸 수: 기록이 있는 기간에 맞춤 (최소 6주, 카드 폭에 들어가는 최대 9주). 날짜는 카드에 글자로 표시하지 않음
 function range(today, first) {
-  const end = utc(today);
+  const end = utc(today) - 864e5; // 자정에 실행되므로 막 시작된 오늘은 빼고 어제까지 그림
   const weeks = Math.min(9, Math.max(6, Math.ceil((end - utc(first)) / 864e5 / 7) + 1));
   const start = end - (new Date(end).getUTCDay() + 7 * (weeks - 1)) * 864e5;
   const dates = [];
@@ -117,10 +117,11 @@ if (process.argv.includes("--test")) {
   });
   assert.equal(fmt(1234), "1.2K");
   assert.equal(fmt(4_005_427_930), "4.0B");
-  const svg = card({ "2026-12-16": a, "2026-12-17": { ...a, cacheRead: 14 } }, "2026-12-17", AGENTS[0]);
+  const svg = card({ "2026-12-16": a, "2026-12-17": { ...a, cacheRead: 14 } }, "2026-12-18", AGENTS[0]);
   assert.match(svg, />30<\/text>/); // 누적 = 10 + 20
   assert.match(svg, />20<\/text>/); // 하루 최다
   assert.equal((svg.match(/<rect class="l/g) ?? []).length, 7 * 5 + 5); // 최소 6주, 12-17(목)이 속한 주는 일~목 5칸
+  assert.equal(svg.match(/<rect class="l\d/g).at(-1), '<rect class="l4'); // 18일에 실행하면 마지막 칸은 17일
   assert.doesNotMatch(svg, /\d{4}-\d{2}-\d{2}/); // 날짜는 카드에 표시하지 않음
   console.log("ok");
   process.exit(0);

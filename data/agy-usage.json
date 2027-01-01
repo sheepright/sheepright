@@ -46,5 +46,11 @@
     "output": 380565,
     "cacheWrite": 0,
     "cacheRead": 10163220
+  },
+  "2027-01-01": {
+    "input": 346407,
+    "output": 645,
+    "cacheWrite": 0,
+    "cacheRead": 334222
   }
 }
