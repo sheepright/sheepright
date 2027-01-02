@@ -1,13 +1,15 @@
-// Claude Code·Antigravity(agy) 토큰 사용량 카드(assets/*-usage.svg)를 갱신하고 푸시한다. 작업 스케줄러가 매일 자정에 실행.
-// 사용량 기록은 이 컴퓨터에만 있어서 GitHub Actions가 아니라 로컬에서 실행해야 함.
+// Claude Code·Antigravity(agy) 토큰 사용량 카드(assets/*-usage.svg)를 갱신하고 푸시한다.
+// 데스크탑은 작업 스케줄러가 매일 자정에, Mac은 launchd가 매일 0시 10분에 실행.
+// 사용량 기록은 각 컴퓨터에만 있어서 GitHub Actions가 아니라 로컬에서 실행해야 함.
+// 기기마다 자기 데이터 파일만 갱신하고(데스크탑 data/, Mac data/mac/), 카드는 모든 기기를 더해서 그림.
 //   node update-claude-usage.mjs            갱신 + 커밋 + 푸시
-//   node update-claude-usage.mjs --no-push  갱신만
+//   node update-claude-usage.mjs --no-push  갱신만 (풀·푸시 안 함)
 //   node update-claude-usage.mjs --test     자체 점검
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 
-// file: data/{file}-usage.json, assets/{file}-usage.svg / command: ccusage 하위 명령
+// file: data/{기기}{file}-usage.json, assets/{file}-usage.svg / command: ccusage 하위 명령
 const AGENTS = [
   {
     file: "claude",
@@ -28,6 +30,8 @@ const AGENTS = [
     dark: ".l0{fill:#21262d}.l1{fill:#0c2d6b}.l2{fill:#1158c7}.l3{fill:#388bfd}.l4{fill:#79c0ff}.plan{fill:#79c0ff}",
   },
 ];
+const HOSTS = ["", "mac/"]; // data/ 아래 기기별 폴더. ""는 데스크탑
+const HOST = process.platform === "darwin" ? "mac/" : "";
 const KEYS = ["input", "output", "cacheWrite", "cacheRead"];
 const sum = (d) => KEYS.reduce((s, k) => s + (d[k] ?? 0), 0);
 
@@ -35,6 +39,15 @@ const sum = (d) => KEYS.reduce((s, k) => s + (d[k] ?? 0), 0);
 export function merge(saved, fresh) {
   const out = { ...saved };
   for (const [day, d] of Object.entries(fresh)) if (!out[day] || sum(d) > sum(out[day])) out[day] = d;
+  return out;
+}
+
+// 기기별 기록을 날짜별로 더함 (같은 기기의 기록을 합치는 merge와 다름)
+export function combine(list) {
+  const out = {};
+  for (const days of list)
+    for (const [day, d] of Object.entries(days))
+      out[day] = Object.fromEntries(KEYS.map((k) => [k, (out[day]?.[k] ?? 0) + (d[k] ?? 0)]));
   return out;
 }
 
@@ -115,6 +128,10 @@ if (process.argv.includes("--test")) {
     "2026-12-01": a, // 합계 10 > 5
     "2026-12-02": b,
   });
+  assert.deepEqual(combine([{ "2026-12-01": a }, { "2026-12-01": b, "2026-12-02": b }]), {
+    "2026-12-01": { input: 1, output: 2, cacheWrite: 3, cacheRead: 9 }, // 기기끼리는 큰 쪽이 아니라 합계
+    "2026-12-02": b,
+  });
   assert.equal(fmt(1234), "1.2K");
   assert.equal(fmt(4_005_427_930), "4.0B");
   const svg = card({ "2026-12-16": a, "2026-12-17": { ...a, cacheRead: 14 } }, "2026-12-18", AGENTS[0]);
@@ -127,9 +144,18 @@ if (process.argv.includes("--test")) {
   process.exit(0);
 }
 
+const cwd = new URL(".", import.meta.url);
+const push = !process.argv.includes("--no-push");
+// 다른 기기가 올린 기록을 먼저 받음. 못 올린 커밋이 카드에서 충돌하면 이쪽 것을 쓰고, 카드는 아래에서 다시 그림
+if (push) execSync("git pull --rebase --autostash -X theirs", { cwd, stdio: "inherit" });
+
+const read = (url) => (existsSync(url) ? JSON.parse(readFileSync(url, "utf8")) : {});
+const dataFile = (host, agent) => new URL(`./data/${host}${agent.file}-usage.json`, import.meta.url);
+mkdirSync(new URL(`./data/${HOST}`, import.meta.url), { recursive: true });
+
 const today = new Date().toLocaleDateString("sv-SE"); // 로컬 날짜 YYYY-MM-DD
 for (const agent of AGENTS) {
-  const data = new URL(`./data/${agent.file}-usage.json`, import.meta.url);
+  const data = dataFile(HOST, agent);
   // 그냥 `ccusage daily`는 모든 CLI를 합산하므로 에이전트별 명령을 써야 함
   const report = JSON.parse(
     execSync(`npx -y ccusage@latest ${agent.command} daily --json`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
@@ -141,18 +167,16 @@ for (const agent of AGENTS) {
       return [d.date, { input, output: d.totalTokens - input - cacheWrite - cacheRead, cacheWrite, cacheRead }];
     }),
   );
-  const days = merge(existsSync(data) ? JSON.parse(readFileSync(data, "utf8")) : {}, fresh);
-
-  writeFileSync(data, JSON.stringify(days, null, 2) + "\n");
+  writeFileSync(data, JSON.stringify(merge(read(data), fresh), null, 2) + "\n");
+  const days = combine(HOSTS.map((host) => read(dataFile(host, agent))));
   writeFileSync(new URL(`./assets/${agent.file}-usage.svg`, import.meta.url), card(days, today, agent));
   console.log(`updated ${agent.title}: total ${fmt(Object.values(days).reduce((s, d) => s + sum(d), 0))}`);
 }
 
-if (!process.argv.includes("--no-push")) {
-  const cwd = new URL(".", import.meta.url);
-  execSync("git add data/*-usage.json assets/*-usage.svg", { cwd });
-  if (execSync("git status --porcelain", { cwd, encoding: "utf8" }).trim()) {
+if (push) {
+  execSync("git add data assets", { cwd });
+  if (execSync("git diff --cached --name-only", { cwd, encoding: "utf8" }).trim())
     execSync('git commit -m "chore: AI 사용량 갱신"', { cwd, stdio: "inherit" });
-    execSync("git push", { cwd, stdio: "inherit" });
-  } else console.log("no change");
+  else console.log("no change");
+  execSync("git push", { cwd, stdio: "inherit" }); // 지난번에 못 올린 커밋이 있으면 같이 올림
 }

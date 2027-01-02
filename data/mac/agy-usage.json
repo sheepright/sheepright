@@ -1,0 +1,14 @@
+{
+  "2027-01-01": {
+    "input": 286664,
+    "output": 100503,
+    "cacheWrite": 0,
+    "cacheRead": 5306821
+  },
+  "2027-01-02": {
+    "input": 1619298,
+    "output": 232993,
+    "cacheWrite": 0,
+    "cacheRead": 26023632
+  }
+}
